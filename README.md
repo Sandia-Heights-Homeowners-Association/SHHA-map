@@ -2,7 +2,7 @@
 
 SHHA's public interactive neighborhood map, maintained in QGIS and published as a
 static OpenLayers website. Visitors can explore neighborhood layers, inspect
-public attributes, filter categories and switch between street, aerial and plain
+public attributes, search for addresses, filter categories and switch between street, aerial and plain
 backgrounds.
 
 **Live map:** [GitHub Pages](https://sandia-heights-homeowners-association.github.io/SHHA-map/).
@@ -15,8 +15,8 @@ backgrounds.
 | qgis2web OpenLayers export | Produces the public geometry, styles and browser assets. |
 | This public repository | Validated export in `site/`, import/check scripts and the approved `public-fields.json` field list. |
 | GitHub Pages | Serves `site/` after checks pass on pushes to `main`. |
-| Browser | Runs map controls, attribute search/paging, category filters and record location. |
-| External map services | OpenStreetMap streets/address search and historical USGS aerial tiles, with attribution. |
+| Browser | Runs map controls, address search, attribute search/paging, category filters and record location. |
+| External map services | OpenStreetMap street tiles and historical USGS aerial tiles, with attribution. |
 
 **Azure does not host this map.** There is no application server, homeowner
 database connection, login, Microsoft integration or GIS backend. GitHub write
@@ -49,7 +49,7 @@ dependencies or GIS server are needed.
    ```
 
    Open `http://localhost:3140/`. On Windows, use `python` or `py` as appropriate.
-   Check desktop/phone layout, zoom, layer/category controls, popups and tables.
+   Check desktop/phone layout, address search, zoom, layer/category controls, popups and tables.
 5. Review the diff, commit and push to `main`. Verify the exact commit's
    **Check and publish map** deployment in GitHub Actions, then inspect the live map.
 

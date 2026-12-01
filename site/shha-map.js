@@ -36,6 +36,10 @@
   toolbar.className = 'map-toolbar';
   toolbar.innerHTML = '<div class="map-brand"><img src="shha-map.svg" alt="" width="30" height="30">' +
     '<div><h1>Sandia Heights</h1><p>Neighborhood map</p></div></div>' +
+    '<form class="address-search" role="search" aria-label="Neighborhood addresses" hidden>' +
+    '<input type="search" aria-label="Search by address" placeholder="Search by address" autocomplete="off" spellcheck="false" maxlength="120" required>' +
+    '<button type="submit">Search</button><span class="address-announcement" role="status"></span>' +
+    '<div class="address-results" hidden><p></p><ul aria-label="Matching addresses"></ul></div></form>' +
     '<div class="map-actions">' +
     '<button type="button" id="map-layers" aria-expanded="false" aria-controls="map-layer-panel">Layers</button>' +
     '<button type="button" id="map-data">Layer data</button>' +
@@ -70,7 +74,16 @@
     'BookExchanges': 'Book exchanges', 'Trees': 'Trees'
   };
   var ordered = overlays.slice().sort(function (a, b) { return Number(b.getVisible()) - Number(a.getVisible()); });
-  var openData = ShhaLayerTools.installData(overlays, labels, map, function () { setPanelOpen(false); });
+  var locate = ShhaLayerTools.installLocator(map);
+  var parcelLayer = overlays.find(function (layer) { return labels[layer.get('popuplayertitle')] === 'Development units'; });
+  if (parcelLayer) {
+    var searchForm = toolbar.querySelector('.address-search');
+    ShhaLayerTools.installAddressSearch(searchForm, parcelLayer.getSource().getFeatures(), locate);
+    searchForm.hidden = false;
+    if (typeof controlGeocoder !== 'undefined') map.removeControl(controlGeocoder);
+    if (typeof geocoderLayer !== 'undefined') map.removeLayer(geocoderLayer);
+  }
+  var openData = ShhaLayerTools.installData(overlays, labels, function () { setPanelOpen(false); }, locate);
   document.getElementById('map-data').addEventListener('click', function () { openData(ordered[0]); });
   ordered.forEach(function (layer, index) {
     var row = document.createElement('div'); row.className = 'map-layer-row';

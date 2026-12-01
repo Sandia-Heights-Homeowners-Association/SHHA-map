@@ -10,7 +10,7 @@ It removes obsolete assets, source-editor usernames, local paths and unused KML
 description/snippet fields, and versions hosting CSS/JavaScript to avoid stale
 browser assets.
 
-The importer reapplies the title, responsive toolbar, layer panel, neighborhood
+The importer reapplies the title, responsive toolbar, address search, layer panel, neighborhood
 reset, basemaps, area transparency, category filters and public attribute tables.
 Area layers start at 55% opacity; point markers keep their opacity. Categorized
 legends derive from current QGIS styles, including ordered expression rules.
@@ -26,8 +26,15 @@ publicly accessible.
 
 ## Basemaps and search
 
-OpenStreetMap provides the default street background and external Nominatim
-address search. Street tiles load directly from
+**Search by address** suggests matches as you type a house number, street name or
+full address. It accepts common street abbreviations and searches the published
+`ADDRESS` field from the Development Units Parcels layer in the browser. Choose a
+result to zoom to and highlight its parcel or parcels. Fit neighborhood clears
+the highlight and search. Addresses follow the current QGIS export, and queries
+stay in the browser. With the parcel search available, it replaces the generated
+external geocoder control.
+
+OpenStreetMap provides the default street background. Street tiles load directly from
 `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, with contributor attribution
 and normal browser caching/referrer behavior. There is no proxy, prefetch or
 offline tile download. This community service has no availability guarantee;

@@ -70,7 +70,121 @@
       legend.appendChild(label);
     });
   }
-  function installData(overlays, names, map, closeLayers) {
+  function installLocator(map) {
+    var source = new ol.source.Vector();
+    map.addLayer(new ol.layer.Vector({ source: source, displayInLayerSwitcher: false, zIndex: 1000,
+      style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#00d5ff', width: 4 }), fill: new ol.style.Fill({ color: 'rgba(0,180,230,.12)' }), image: new ol.style.Circle({ radius: 9, fill: new ol.style.Fill({ color: '#00d5ff' }), stroke: new ol.style.Stroke({ color: '#14394d', width: 2 }) }) }) }));
+    document.getElementById('map-fit').addEventListener('click', function () { source.clear(); });
+    return function (features) {
+      source.clear();
+      source.addFeatures(features.map(function (feature) { return feature.clone(); }));
+      map.getView().fit(source.getExtent(), { padding: [36, 32, 36, 32], maxZoom: 19, duration: 200 });
+    };
+  }
+  function addressTokens(text) {
+    var aliases = {
+      avenue: 'ave', av: 'ave', boulevard: 'blvd', circle: 'cir', court: 'ct', drive: 'dr',
+      lane: 'ln', la: 'ln', place: 'pl', road: 'rd', street: 'st', terrace: 'ter', northeast: 'ne'
+    };
+    return (text.toLowerCase().replace(/\./g, '').replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\b(?:apt|apartment|unit)\s+(?=[a-z0-9]+\s*$)/, '').match(/[a-z0-9]+/g) || [])
+      .map(function (word) { return Object.hasOwn(aliases, word) ? aliases[word] : word; });
+  }
+  function indexAddresses(features) {
+    var addresses = new Map();
+    features.forEach(function (feature) {
+      var label = String(feature.get('ADDRESS') || '').trim().replace(/\s+/g, ' ');
+      var words = addressTokens(label);
+      if (words.length < 2 || !/^[1-9]/.test(words[0]) || !feature.getGeometry()) return;
+      var key = words.join(' ');
+      if (!addresses.has(key)) {
+        var withoutQuadrant = words.filter(function (word) { return !/^(ne|nw|se|sw)$/.test(word); });
+        addresses.set(key, { label: label, variants: [words, withoutQuadrant, words.slice(1), withoutQuadrant.slice(1)], features: [] });
+      }
+      addresses.get(key).features.push(feature);
+    });
+    return Array.from(addresses.values());
+  }
+  function matchAddresses(index, query) {
+    var words = addressTokens(query);
+    if (!words.length) return [];
+    return index.map(function (address) {
+      var score = 0;
+      address.variants.forEach(function (variant) {
+        if (words.length > variant.length) return;
+        var matches = words.every(function (word, i) {
+          return i === words.length - 1 ? variant[i].startsWith(word) : variant[i] === word;
+        });
+        if (!matches) return;
+        var complete = variant[words.length - 1] === words[words.length - 1];
+        score = Math.max(score, complete ? (words.length === variant.length ? 3 : 2) : 1);
+      });
+      return { address: address, score: score };
+    }).filter(function (result) { return result.score > 0; }).sort(function (a, b) {
+      return b.score - a.score || a.address.label.localeCompare(b.address.label, 'en', { numeric: true });
+    }).map(function (result) { return result.address; });
+  }
+  function installAddressSearch(form, features, locate) {
+    var index = indexAddresses(features);
+    var input = form.querySelector('input');
+    var results = form.querySelector('.address-results');
+    var status = form.querySelector('[role="status"]');
+    var summary = results.querySelector('p');
+    var list = form.querySelector('ul');
+    var resultLimit = 8;
+    function hide() { results.hidden = true; }
+    function select(address) {
+      input.value = address.label;
+      input.focus();
+      hide();
+      status.textContent = 'Located ' + address.label + '.';
+      locate(address.features);
+    }
+    function show(chooseSingle) {
+      var query = input.value.trim();
+      if (!query) { hide(); status.textContent = ''; return; }
+      var matches = matchAddresses(index, query);
+      if (chooseSingle && matches.length === 1) { select(matches[0]); return; }
+      list.replaceChildren();
+      matches.slice(0, resultLimit).forEach(function (address) {
+        var item = document.createElement('li');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = address.label;
+        button.addEventListener('click', function () { select(address); });
+        item.appendChild(button);
+        list.appendChild(item);
+      });
+      summary.textContent = matches.length === 0 ? 'No addresses found in the neighborhood map.' :
+        matches.length > resultLimit ? 'Showing ' + resultLimit + ' of ' + matches.length + ' matches. Keep typing to narrow your search.' :
+        matches.length === 1 ? '1 matching address' : matches.length + ' matching addresses';
+      status.textContent = summary.textContent;
+      results.hidden = false;
+    }
+    input.addEventListener('input', function () { show(false); });
+    form.addEventListener('submit', function (event) { event.preventDefault(); show(true); });
+    form.addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !form.contains(event.relatedTarget)) hide();
+    });
+    document.addEventListener('pointerdown', function (event) { if (!form.contains(event.target)) hide(); });
+    form.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !results.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        input.focus();
+        hide();
+      }
+      if (event.key === 'ArrowDown' && event.target === input) {
+        if (results.hidden) show(false);
+        var first = list.querySelector('button');
+        if (first && !results.hidden) { event.preventDefault(); first.focus(); }
+      }
+    });
+    document.getElementById('map-fit').addEventListener('click', function () {
+      input.value = ''; status.textContent = ''; hide();
+    });
+  }
+  function installData(overlays, names, closeLayers, locate) {
     var dialog = document.createElement('dialog'); dialog.id = 'map-data-dialog'; dialog.className = 'map-data-dialog';
     dialog.setAttribute('aria-labelledby', 'map-data-title');
     dialog.innerHTML = '<div class="data-heading"><h2 id="map-data-title">Layer data</h2><button type="button" id="data-close">Close</button></div>' +
@@ -84,10 +198,6 @@
     overlays.forEach(function (layer, index) {
       var option = document.createElement('option'); option.value = index; option.textContent = names[layer.get('popuplayertitle')] || layer.get('popuplayertitle'); layerSelect.appendChild(option);
     });
-    var highlightSource = new ol.source.Vector();
-    var highlight = new ol.layer.Vector({ source: highlightSource, displayInLayerSwitcher: false, zIndex: 1000,
-      style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#00d5ff', width: 4 }), fill: new ol.style.Fill({ color: 'rgba(0,180,230,.12)' }), image: new ol.style.Circle({ radius: 9, fill: new ol.style.Fill({ color: '#00d5ff' }), stroke: new ol.style.Stroke({ color: '#14394d', width: 2 }) }) }) });
-    map.addLayer(highlight);
     function cellValue(value) { return value === null || value === undefined ? '—' : String(value); }
     function properties(feature) {
       var values = Object.assign({}, feature.getProperties()); delete values[feature.getGeometryName()]; return values;
@@ -111,8 +221,7 @@
       rows.slice(page * pageSize, (page + 1) * pageSize).forEach(function (feature) {
         var tr = document.createElement('tr'); var td = document.createElement('td'); var button = document.createElement('button'); button.type = 'button'; button.textContent = 'Zoom';
         button.addEventListener('click', function () {
-          highlightSource.clear(); highlightSource.addFeature(feature.clone()); dialog.close(); closeLayers();
-          map.getView().fit(feature.getGeometry().getExtent(), { padding: [70, 60, 70, 60], maxZoom: 19, duration: 200 });
+          dialog.close(); closeLayers(); locate([feature]);
         }); td.appendChild(button); tr.appendChild(td);
         var values = properties(feature);
         fields.forEach(function (field) { var cell = document.createElement('td'); cell.textContent = cellValue(values[field]); tr.appendChild(cell); }); body.appendChild(tr);
@@ -129,10 +238,13 @@
     dialog.querySelector('#data-next').addEventListener('click', function () { page++; render(); });
     dialog.querySelector('#data-close').addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('close', function () { document.getElementById('map-data').focus(); });
-    document.getElementById('map-fit').addEventListener('click', function () { highlightSource.clear(); });
     return function (layer) {
       closeLayers(); layerSelect.value = Math.max(0, overlays.indexOf(layer)); search.value = ''; page = 0; render(); dialog.showModal();
     };
   }
-  window.ShhaLayerTools = { categoryKey: categoryKey, installLegend: installLegend, installData: installData };
+  window.ShhaLayerTools = {
+    categoryKey: categoryKey, installLegend: installLegend, installData: installData,
+    installLocator: installLocator, installAddressSearch: installAddressSearch,
+    indexAddresses: indexAddresses, matchAddresses: matchAddresses
+  };
 })();
