@@ -10,19 +10,15 @@ It removes obsolete assets, source-editor usernames, local paths and unused KML
 description/snippet fields, and versions hosting CSS/JavaScript to avoid stale
 browser assets.
 
-The importer reapplies the title, responsive toolbar, address search, layer panel, neighborhood
-reset, basemaps, area transparency, category filters and public attribute tables.
+The importer reapplies the title, responsive toolbar, address search, Layers
+dropdown, neighborhood reset, basemaps, area transparency and category filters.
 Area layers start at 55% opacity; point markers keep their opacity. Categorized
 legends derive from current QGIS styles, including ordered expression rules.
 Unclassified features have their own category; an empty exported rule is not
 reinterpreted as confirmed classification. Single-symbol layers keep whole-layer
 toggles.
 
-Attribute tables reuse the approved export. Search and 30-row paging run in
-browser memory; optional legend filtering starts off so the full layer is
-available. Zoom locates/highlights a record without changing selections.
-Filters only change presentation. All published features/attributes remain
-publicly accessible.
+All features and attributes in the web export are publicly accessible.
 
 ## Basemaps and search
 

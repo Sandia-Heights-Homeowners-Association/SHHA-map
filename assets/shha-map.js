@@ -42,7 +42,6 @@
     '<div class="address-results" hidden><p></p><ul aria-label="Matching addresses"></ul></div></form>' +
     '<div class="map-actions">' +
     '<button type="button" id="map-layers" aria-expanded="false" aria-controls="map-layer-panel">Layers</button>' +
-    '<button type="button" id="map-data">Layer data</button>' +
     '<button type="button" id="map-fit">Fit neighborhood</button>' +
     '<label class="background-control">Background <select id="map-background"><option value="streets">OpenStreetMap</option><option value="imagery">Satellite / aerial</option><option value="plain">Plain</option></select></label>' +
     '<label class="opacity-control" for="map-opacity">Area opacity <input id="map-opacity" type="range" min="0" max="100" value="55"><output id="map-opacity-value" for="map-opacity">55%</output></label>' +
@@ -53,8 +52,8 @@
   panel.id = 'map-layer-panel'; panel.className = 'map-layer-panel'; panel.setAttribute('aria-label', 'Neighborhood layers'); panel.hidden = true;
   panel.innerHTML = '<div class="layer-panel-heading"><h2>Neighborhood layers</h2><button type="button" aria-label="Close layers">×</button></div>' +
     '<p class="layer-panel-help">Choose layers, then open a legend to select individual categories.</p>';
-  target.parentNode.appendChild(panel);
   var layerButton = document.getElementById('map-layers');
+  layerButton.after(panel);
   function setPanelOpen(open) { panel.hidden = !open; layerButton.setAttribute('aria-expanded', String(open)); }
   layerButton.addEventListener('click', function () { setPanelOpen(panel.hidden); });
   panel.querySelector('button').addEventListener('click', function () { setPanelOpen(false); layerButton.focus(); });
@@ -83,8 +82,6 @@
     if (typeof controlGeocoder !== 'undefined') map.removeControl(controlGeocoder);
     if (typeof geocoderLayer !== 'undefined') map.removeLayer(geocoderLayer);
   }
-  var openData = ShhaLayerTools.installData(overlays, labels, function () { setPanelOpen(false); }, locate);
-  document.getElementById('map-data').addEventListener('click', function () { openData(ordered[0]); });
   ordered.forEach(function (layer, index) {
     var row = document.createElement('div'); row.className = 'map-layer-row';
     var label = document.createElement('label');
@@ -94,9 +91,6 @@
     checkbox.addEventListener('change', function () { layer.setVisible(checkbox.checked); });
     layer.on('change:visible', function () { checkbox.checked = layer.getVisible(); });
     row.appendChild(label);
-    var dataButton = document.createElement('button'); dataButton.type = 'button'; dataButton.className = 'layer-data-button'; dataButton.textContent = 'View data';
-    dataButton.setAttribute('aria-label', 'View ' + (labels[name] || name) + ' data');
-    dataButton.addEventListener('click', function () { openData(layer); }); row.appendChild(dataButton);
     var title = layer.get('title') || ''; var legendStart = title.search(/<br\s*\/?\s*>/i);
     if (legendStart !== -1) {
       var details = document.createElement('details'); var summary = document.createElement('summary'); summary.textContent = 'Legend'; details.appendChild(summary);

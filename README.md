@@ -1,9 +1,8 @@
 # Sandia Heights neighborhood map
 
 SHHA's public interactive neighborhood map, maintained in QGIS and published as a
-static OpenLayers website. Visitors can explore neighborhood layers, inspect
-public attributes, search for addresses, filter categories and switch between street, aerial and plain
-backgrounds.
+static OpenLayers website. Visitors can search for addresses, explore neighborhood
+layers, filter categories and switch between street, aerial and plain backgrounds.
 
 **Live map:** [GitHub Pages](https://sandia-heights-homeowners-association.github.io/SHHA-map/).
 
@@ -15,7 +14,7 @@ backgrounds.
 | qgis2web OpenLayers export | Produces the public geometry, styles and browser assets. |
 | This public repository | Validated export in `site/`, import/check scripts and the approved `public-fields.json` field list. |
 | GitHub Pages | Serves `site/` after checks pass on pushes to `main`. |
-| Browser | Runs map controls, address search, attribute search/paging, category filters and record location. |
+| Browser | Runs map controls, address search, parcel highlighting and category filters. |
 | External map services | OpenStreetMap street tiles and historical USGS aerial tiles, with attribution. |
 
 **Azure does not host this map.** There is no application server, homeowner
@@ -49,7 +48,7 @@ dependencies or GIS server are needed.
    ```
 
    Open `http://localhost:3140/`. On Windows, use `python` or `py` as appropriate.
-   Check desktop/phone layout, address search, zoom, layer/category controls, popups and tables.
+   Check desktop/phone layout, address search, zoom, layer/category controls and popups.
 5. Review the diff, commit and push to `main`. Verify the exact commit's
    **Check and publish map** deployment in GitHub Actions, then inspect the live map.
 
@@ -61,10 +60,9 @@ details.
 
 ## Public-data boundary and recovery
 
-Everything in `site/` and Git history is public, including attributes that are
-not currently visible in a popup, category or table. Hiding a layer or column
-does not protect data. Keep homeowner names, contacts, private records and
-credentials out of exports and commits.
+Everything in `site/` and Git history is public, including the attributes in
+the export. Keep homeowner names, contacts, private records and credentials out
+of exports and commits.
 
 New layers/fields require explicit review of `public-fields.json`. Unexpected
 fields and contact-like values stop import/check without printing feature values.
