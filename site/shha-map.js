@@ -42,10 +42,12 @@
     '<div class="address-results" hidden><p></p><ul aria-label="Matching addresses"></ul></div></form>' +
     '<div class="map-actions">' +
     '<button type="button" id="map-layers" aria-expanded="false" aria-controls="map-layer-panel">Layers</button>' +
+    '<button type="button" id="map-view-toggle" aria-expanded="false" aria-controls="map-view-controls">View</button>' +
+    '<div id="map-view-controls" class="map-view-controls">' +
     '<button type="button" id="map-fit">Fit neighborhood</button>' +
     '<label class="background-control">Background <select id="map-background"><option value="streets">OpenStreetMap</option><option value="imagery">Satellite / aerial</option><option value="plain">Plain</option></select></label>' +
     '<label class="opacity-control" for="map-opacity">Area opacity <input id="map-opacity" type="range" min="0" max="100" value="55"><output id="map-opacity-value" for="map-opacity">55%</output></label>' +
-    '</div>';
+    '</div></div>';
   target.parentNode.insertBefore(toolbar, target);
   document.body.classList.add('has-map-toolbar');
   var panel = document.createElement('aside');
@@ -54,11 +56,34 @@
     '<p class="layer-panel-help">Choose layers, then open a legend to select individual categories.</p>';
   var layerButton = document.getElementById('map-layers');
   layerButton.after(panel);
-  function setPanelOpen(open) { panel.hidden = !open; layerButton.setAttribute('aria-expanded', String(open)); }
-  layerButton.addEventListener('click', function () { setPanelOpen(panel.hidden); });
-  panel.querySelector('button').addEventListener('click', function () { setPanelOpen(false); layerButton.focus(); });
+  var viewButton = document.getElementById('map-view-toggle');
+  var viewControls = document.getElementById('map-view-controls');
+  var compactToolbar = window.matchMedia('(max-width: 640px)');
+  var openButton = null;
+  function togglePanel(button) {
+    openButton = button === openButton ? null : button;
+    panel.hidden = openButton !== layerButton;
+    layerButton.setAttribute('aria-expanded', String(!panel.hidden));
+    viewButton.setAttribute('aria-expanded', String(openButton === viewButton));
+  }
+  function closePanel(restoreFocus) {
+    var button = openButton;
+    togglePanel(null);
+    if (restoreFocus && button) button.focus();
+  }
+  layerButton.addEventListener('click', function () { togglePanel(layerButton); });
+  viewButton.addEventListener('click', function () { togglePanel(viewButton); });
+  panel.querySelector('button').addEventListener('click', function () { closePanel(true); });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !panel.hidden) { setPanelOpen(false); layerButton.focus(); }
+    if (event.key === 'Escape' && openButton) closePanel(true);
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (!compactToolbar.matches || !openButton) return;
+    var activePanel = openButton === layerButton ? panel : viewControls;
+    if (!openButton.contains(event.target) && !activePanel.contains(event.target)) closePanel(false);
+  });
+  compactToolbar.addEventListener('change', function () {
+    if (openButton === viewButton) closePanel(false);
   });
   if (typeof layerSwitcher !== 'undefined') map.removeControl(layerSwitcher);
   var labels = {
@@ -123,7 +148,11 @@
   function fitNeighborhood(animate) {
     updateSize(); if (!ol.extent.isEmpty(extent)) map.getView().fit(extent, { padding: [30, 34, 42, 34], duration: animate ? 200 : 0 });
   }
-  document.getElementById('map-fit').addEventListener('click', function () { fitNeighborhood(true); }); window.addEventListener('resize', updateSize);
+  document.getElementById('map-fit').addEventListener('click', function () {
+    if (openButton === viewButton) closePanel(true);
+    fitNeighborhood(true);
+  });
+  window.addEventListener('resize', updateSize);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateSize).observe(toolbar);
   updateSize(); fitNeighborhood(false);
 })();

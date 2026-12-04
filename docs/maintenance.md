@@ -12,6 +12,8 @@ browser assets.
 
 The importer reapplies the title, responsive toolbar, address search, Layers
 dropdown, neighborhood reset, basemaps, area transparency and category filters.
+On narrow screens, the View menu holds the background selector, area opacity
+and Fit neighborhood. Address search and Layers stay in the toolbar.
 Area layers start at 55% opacity; point markers keep their opacity. Categorized
 legends derive from current QGIS styles, including ordered expression rules.
 Unclassified features have their own category; an empty exported rule is not

@@ -23,10 +23,12 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sa
 .map-actions button, .map-actions select { font: inherit; font-size: 13px; color: var(--ink); border: 1px solid var(--border); border-radius: 7px; background: #fff; padding: 9px 11px; min-height: 38px; }
 .map-actions button { cursor: pointer; font-weight: 600; }
 .map-actions button:hover { background: #edf4f7; }
-#map-layers { display: inline-flex; align-items: center; gap: 10px; }
-#map-layers::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
-#map-layers[aria-expanded="true"] { border-color: #8bb1c1; background: #edf4f7; }
-#map-layers[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+#map-layers, #map-view-toggle { display: inline-flex; align-items: center; gap: 8px; }
+#map-view-toggle { display: none; }
+#map-layers::after, #map-view-toggle::after { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.map-actions button[aria-expanded="true"] { border-color: #8bb1c1; background: #edf4f7; }
+.map-actions button[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.map-view-controls { display: contents; }
 .background-control, .opacity-control { display: flex; align-items: center; gap: 7px; font-size: 12px; white-space: nowrap; }
 .opacity-control { gap: 8px; }
 .opacity-control input { width: 105px; accent-color: #2b677f; cursor: pointer; }
@@ -59,19 +61,35 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sa
   .opacity-control { flex: 1; min-width: 220px; }
   .opacity-control input { flex: 1; }
 }
-@media (max-width: 460px) {
-  .address-search { flex-basis: 100%; }
-  .background-control { font-size: 0; gap: 0; }
-  .map-actions button, .map-actions select { padding: 8px 9px; font-size: 12px; }
-  .opacity-control { width: 100%; }
-}
 .legend-actions button { font: inherit; font-size: 12px; border: 1px solid var(--border); background: #fff; border-radius: 5px; color: var(--ink); padding: 6px 9px; cursor: pointer; }
 .legend-actions { display: flex; gap: 6px; margin: 5px 0 9px; }
 .map-layer-row .legend-category { display: flex; gap: 7px; align-items: center; font-size: 12px; font-weight: 400; padding: 5px 0; line-height: 1.4; }
 .legend-category input { width: 15px; height: 15px; }
 .legend-category img { margin: 0; width: 16px; flex-shrink: 0; }
 .category-count { margin-left: auto; font-size: 11px; color: #617687; font-variant-numeric: tabular-nums; }
-@media (max-width: 600px) {
-  .background-control { width: 100%; margin-left: 0; font-size: 12px; gap: 8px; }
-  .background-control select { flex: 1; }
+@media (max-width: 640px) {
+  .map-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'brand layers view' 'search search search'; gap: 8px; padding: 8px 10px; }
+  .map-brand { grid-area: brand; gap: 7px; }
+  .map-brand img { width: 24px; height: 24px; }
+  .map-brand h1 { font-size: 16px; }
+  .map-brand p { font-size: 11px; }
+  .address-search { grid-area: search; }
+  .address-search input { font-size: 16px; }
+  .map-actions { display: contents; }
+  .map-actions button, .map-actions select, .address-search input, .address-search button { min-height: 44px; }
+  #map-layers { grid-area: layers; }
+  #map-view-toggle { grid-area: view; display: inline-flex; }
+  .map-layer-panel, .map-view-controls { top: calc(100% + 8px); inset-inline: 8px; z-index: 20; width: auto; max-width: none; max-height: calc(100dvh - var(--map-toolbar-height) - 28px); overflow: auto; overscroll-behavior: contain; }
+  .map-view-controls { display: none; position: absolute; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 32px #14374c29; }
+  #map-view-toggle[aria-expanded="true"] + .map-view-controls { display: grid; gap: 12px; }
+  .background-control, .opacity-control { margin-left: 0; font-size: 13px; min-width: 0; }
+  .background-control select, .opacity-control input { flex: 1; min-width: 0; }
+  .opacity-control { min-height: 44px; }
+  .layer-panel-heading button { width: 44px; height: 44px; }
+  .map-layer-row label, .map-layer-row summary { min-height: 34px; }
+  .map-layer-row .legend-category { min-height: 36px; }
+  .ol-zoom button, .measure-control button { width: 44px; height: 44px; }
+}
+@media (max-width: 350px) {
+  .map-brand img { display: none; }
 }
