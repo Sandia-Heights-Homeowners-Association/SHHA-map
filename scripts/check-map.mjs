@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
-import { ensureRegularFile, filesUnder, loadPolicy, parseLayer, validateProperties } from './map-files.mjs';
+import { ensureRegularFile, filesUnder, layerManifest, loadPolicy, parseLayer, validateProperties } from './map-files.mjs';
 
 export async function checkMap(site, policy) {
   const files = await filesUnder(site);
@@ -12,7 +12,7 @@ export async function checkMap(site, policy) {
     if (path.endsWith('.js')) {
       const source = await readFile(path, 'utf8');
       new Script(source, { filename: basename(path) });
-      if (dirname(path) === join(site, 'layers')) {
+      if (dirname(path) === join(site, 'layers') && path !== join(site, layerManifest)) {
         const layer = parseLayer(source, basename(path));
         if (layer) {
           validateProperties(layer, policy, basename(path));

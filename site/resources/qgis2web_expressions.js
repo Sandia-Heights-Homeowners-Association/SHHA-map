@@ -766,7 +766,7 @@ function fnc_project_color(values, context) {
 
 
 
-function exp_SandiaHeightsParcelsSolarPanels_1rule0_eval_expression(context) {
+function exp_FireHydrants_13rule0_eval_expression(context) {
     // 
 
     var feature = context.feature;
@@ -779,14 +779,10 @@ function exp_SandiaHeightsParcelsSolarPanels_1rule0_eval_expression(context) {
 }
 
 
-function exp_SandiaHeightsParcelsSolarPanels_1rule1_eval_expression(context) {
-    // "Number Solar Panels" > 0
+function exp_FireHydrants_13rule1_eval_expression(context) {
+    // Name LIKE '%nm%'
 
     var feature = context.feature;
     
-    if (feature.properties) {
-        return (feature.get('Number Solar Panels')  > 0);
-    } else {
-        return (feature.get('Number Solar Panels')  > 0);
-    }
+    return String(feature.get('Name') ?? '').includes('nm');
 }

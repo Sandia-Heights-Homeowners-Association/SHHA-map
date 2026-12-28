@@ -2,7 +2,7 @@ import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile, access } from 'nod
 import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { filesUnder, loadPolicy, omittedFields, parseLayer, validateProperties } from './map-files.mjs';
+import { filesUnder, layerManifest, loadPolicy, omittedFields, parseLayer, validateProperties } from './map-files.mjs';
 import { checkMap } from './check-map.mjs';
 import { attachCategories } from './category-metadata.mjs';
 
@@ -23,7 +23,9 @@ try {
   const candidate = join(staging, 'site');
   await cp(join(source, 'index.html'), join(candidate, 'index.html'));
   const folders = ['resources', 'layers', 'styles'];
-  try { await access(join(source, 'webfonts')); folders.push('webfonts'); } catch {}
+  for (const optional of ['webfonts', 'custom_code']) {
+    try { await access(join(source, optional)); folders.push(optional); } catch {}
+  }
   for (const folder of folders) {
     const assets = await filesUnder(join(source, folder));
     const extensions = new Set(['.js', '.css', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.woff', '.woff2', '.ttf', '.eot']);
@@ -34,8 +36,17 @@ try {
       }
     }
     await cp(join(source, folder), join(candidate, folder), {
-      recursive: true, filter: path => basename(path) !== '.DS_Store'
+      // The exporter manifest describes the original, unsanitized files.
+      recursive: true, filter: path => basename(path) !== '.DS_Store' && path !== join(source, layerManifest)
     });
+  }
+  // qgis2web emits unchecked string searches for nullable attributes in LIKE rules.
+  const expressions = join(candidate, 'resources/qgis2web_expressions.js');
+  if ((await filesUnder(join(candidate, 'resources'))).includes(expressions)) {
+    const original = await readFile(expressions, 'utf8');
+    const safe = original.replace(/feature\.get\(('[^'\r\n]+'|"[^"\r\n]+")\)\.indexOf\(/g,
+      "String(feature.get($1) ?? '').indexOf(");
+    if (safe !== original) await writeFile(expressions, safe);
   }
   for (const path of await filesUnder(join(candidate, 'layers'))) {
     if (!path.endsWith('.js')) continue;

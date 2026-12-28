@@ -93,3 +93,24 @@ body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sa
 @media (max-width: 350px) {
   .map-brand img { display: none; }
 }
+
+.map-layer-panel h3 { margin: 14px 0 0; padding: 8px 10px; background: #e6f0f3; color: #194e62; border-radius: 5px; font-size: 13px; }
+.map-layer-panel section:first-of-type h3 { margin-top: 0; }
+.legend-category img.sign-icon { width: 36px; height: 36px; object-fit: contain; }
+
+.map-tip {
+  position: absolute; top: calc(var(--map-toolbar-height) + 14px); right: 14px; z-index: 8;
+  width: min(308px, calc(100vw - 86px)); padding: 15px 16px;
+  max-height: calc(100dvh - var(--map-toolbar-height) - 32px); overflow: auto;
+  background: #fff; border: 1px solid var(--border); border-top: 4px solid #28637b;
+  border-radius: 12px; box-shadow: 0 5px 22px #14374c29; font-size: 14px; line-height: 1.45;
+}
+.map-tip strong { display: block; padding-right: 28px; font-size: 16px; }
+.map-tip p { margin: 8px 0 0; }
+.map-tip button { position: absolute; top: 3px; right: 3px; width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); cursor: pointer; font-size: 26px; }
+.map-tip button:hover, .map-tip button:focus-visible { background: #edf4f7; }
+.tip-mobile { display: none; }
+@media (max-width: 640px) {
+  .map-tip { right: 8px; padding: 12px; font-size: 13px; }
+  .tip-mobile { display: inline; }
+}
