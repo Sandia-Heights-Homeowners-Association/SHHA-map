@@ -4,7 +4,7 @@
   function categoryKey(feature, config, ruleMatches) {
     if (config.kind === 'rules') {
       for (var i = 0; i < config.rules.length; i++) if (ruleMatches(config.rules[i], feature)) return 'rule:' + i;
-      return 'none';
+      return config.unlabeledKey || 'none';
     }
     var value = feature.get(config.field);
     var text = value === null || value === undefined ? 'default' : String(value);
@@ -54,16 +54,27 @@
   function installLegend(layer, legend) {
     var config = layer.get('shhaCategories');
     if (!config) return;
+    var entries = Array.from(legend.querySelectorAll('img')).map(function (image, index) {
+      var label = ''; var node = image.nextSibling;
+      while (node && node.nodeName !== 'BR' && node.nodeName !== 'IMG') { label += node.textContent; node = node.nextSibling; }
+      return { image: image.cloneNode(true), label: label.trim(), index: index };
+    });
+    // The exported blank hydrant rule returns null and supplies no symbol.
+    // Give unmatched points the yellow legend marker after testing all rules.
+    var hydrantMarker;
+    if (layer.get('popuplayertitle') === 'Fire Hydrants' && config.kind === 'rules' &&
+        entries.length && !entries[0].label) {
+      config = Object.assign({}, config, { unlabeledKey: 'rule:0' });
+      hydrantMarker = [new ol.style.Style({ image: new ol.style.Circle({
+        radius: 6, fill: new ol.style.Fill({ color: '#fffa02' }),
+        stroke: new ol.style.Stroke({ color: '#000', width: 1.52 })
+      }) })];
+    }
     var matchesRule = function (name, feature) { return window[name]({ feature: feature, variables: {} }); };
     var classify = function (feature) { return categoryKey(feature, config, matchesRule); };
     var counts = new Map();
     layer.getSource().getFeatures().forEach(function (feature) {
       var key = classify(feature); counts.set(key, (counts.get(key) || 0) + 1);
-    });
-    var entries = Array.from(legend.querySelectorAll('img')).map(function (image, index) {
-      var label = ''; var node = image.nextSibling;
-      while (node && node.nodeName !== 'BR' && node.nodeName !== 'IMG') { label += node.textContent; node = node.nextSibling; }
-      return { image: image.cloneNode(true), label: label.trim(), index: index };
     });
     if (config.signKeys) {
       entries.forEach(function (entry, i) {
@@ -87,7 +98,11 @@
     var selected = new Map(entries.map(function (entry) { return [entry.key, true]; }));
     var allows = function (feature) { return selected.get(classify(feature)) === true; };
     var style = layer.getStyleFunction();
-    layer.setStyle(function (feature, resolution) { return allows(feature) ? style(feature, resolution) : []; });
+    layer.setStyle(function (feature, resolution) {
+      if (!allows(feature)) return [];
+      var symbols = style(feature, resolution);
+      return hydrantMarker && Array.isArray(symbols) && !symbols.length ? hydrantMarker : symbols;
+    });
     var title = layer.get('popuplayertitle');
     legend.replaceChildren();
     var actions = document.createElement('div'); actions.className = 'legend-actions';

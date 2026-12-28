@@ -9,6 +9,14 @@ runInNewContext(await readFile(new URL('../assets/shha-layer-tools.js', import.m
 const key = sandbox.window.ShhaLayerTools.categoryKey;
 const feature = properties => ({ get: field => properties[field] });
 
+test('unlabeled hydrants use the fallback only after explicit rules', () => {
+  const config = { kind: 'rules', rules: ['empty', 'nm'], unlabeledKey: 'rule:0' };
+  const matches = (rule, item) => rule === 'nm' && String(item.get('Name') ?? '').includes('nm');
+  assert.equal(key(feature({ Name: null }), config, matches), 'rule:0');
+  assert.equal(key(feature({ Name: 'FH' }), config, matches), 'rule:0');
+  assert.equal(key(feature({ Name: 'FH nm' }), config, matches), 'rule:1');
+});
+
 // Representative qgis2web syntax, independent of Larry's changing records/file order.
 test('extract categorized renderer values and preserve new/null values as unclassified', () => {
   const config = categoryMetadata(`
