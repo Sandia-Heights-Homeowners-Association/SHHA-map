@@ -10,6 +10,47 @@
     var text = value === null || value === undefined ? 'default' : String(value);
     return config.values.indexOf(text) >= 0 ? 'value:' + text : 'other';
   }
+  function installSigns(layer) {
+    var title = layer.get('popuplayertitle');
+    if (title !== 'Road Signs' && title !== 'Street Name Signs') return;
+    var street = title === 'Street Name Signs';
+    var field = street ? 'Street_Name_Present' : 'Name';
+    var styles = new Map();
+    var rows = [];
+    function text(y, size, caption, color) {
+      return '<text x="24" y="' + y + '" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="' + size + '" fill="' + (color || '#141b21') + '">' + caption + '</text>';
+    }
+    function add(value, caption, shape, size) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' + shape + '</svg>';
+      var src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      styles.set(value, new ol.style.Style({ image: new ol.style.Icon({ src: src, scale: size / 48 }) }));
+      rows.push('<img class="sign-icon" src="' + src + '" alt=""> ' + caption);
+    }
+    var diamond = '<path d="M24 1L47 24 24 47 1 24Z" fill="#ffcf33" stroke="#171b20" stroke-width="1.5"/>';
+    if (street) {
+      var post = '<path d="M24 6V46" stroke="#263d45" stroke-width="5"/>';
+      var blades = '<g fill="#087849" stroke="white" stroke-width="1.5"><rect x="2" y="5" width="38" height="13" rx="2"/><rect x="8" y="19" width="38" height="13" rx="2"/></g><path d="M8 12H34M14 26H40" stroke="white" stroke-width="2"/>';
+      add('0', 'No street name signs', post + '<circle cx="24" cy="18" r="16" fill="#c72828" stroke="white" stroke-width="2"/><path d="M15 18H33" stroke="white" stroke-width="5"/>', 32);
+      add('2', 'Two street name signs', post + blades, 32);
+    } else {
+      ['10','15','20','25','30','35'].forEach(function (speed) {
+        add(speed, speed + ' mph', '<rect x="6" y="2" width="36" height="44" rx="4" fill="white" stroke="black" stroke-width="2"/>' + text(13, 8, 'SPEED') + text(21, 8, 'LIMIT') + text(41, 21, speed), 32);
+      });
+      add('DEAD END', 'Dead end', diamond + text(23, 10, 'DEAD') + text(33, 10, 'END'), 40);
+      add('Double Arrow', 'Double arrow', diamond + '<path d="M7 24L17 15V21H31V15L41 24 31 33V27H17V33Z"/>', 34);
+      add('NO OUTLET', 'NO OUTLET', diamond + text(21, 10, 'NO') + text(30, 8, 'OUTLET'), 44);
+      add('NP', 'No parking', '<circle cx="24" cy="24" r="21" fill="white" stroke="#c92128" stroke-width="4"/>' + text(35, 31, 'P') + '<path d="M9 9L39 39" stroke="#c92128" stroke-width="4"/>', 28);
+      add('STOP', 'Stop', '<path d="M15 2H33L46 15V33L33 46H15L2 33V15Z" fill="#c92128" stroke="white" stroke-width="2"/>' + text(29, 14, 'STOP', 'white'), 30);
+      add('TRAFFIC LIGHT', 'Traffic light', '<rect x="12" y="1" width="24" height="46" rx="6" fill="#18232b" stroke="white" stroke-width="1.5"/><circle cx="24" cy="11" r="5.5" fill="#ff3838"/><circle cx="24" cy="24" r="5.5" fill="#ffce23"/><circle cx="24" cy="37" r="5.5" fill="#21ce70"/>', 40);
+    }
+    var values = Array.from(styles.keys());
+    add('', 'Other / unclassified', diamond + text(31, 21, '?'), 26);
+    layer.set('title', title + '<br>' + rows.join('<br>'));
+    layer.set('shhaCategories', { kind: 'field', field: field, values: values, signKeys: values.concat('') });
+    layer.setStyle(function (feature) {
+      return styles.get(String(feature.get(field))) || styles.get('');
+    });
+  }
   function installLegend(layer, legend) {
     var config = layer.get('shhaCategories');
     if (!config) return;
@@ -24,7 +65,11 @@
       while (node && node.nodeName !== 'BR' && node.nodeName !== 'IMG') { label += node.textContent; node = node.nextSibling; }
       return { image: image.cloneNode(true), label: label.trim(), index: index };
     });
-    if (config.kind === 'field') {
+    if (config.signKeys) {
+      entries.forEach(function (entry, i) {
+        entry.key = config.signKeys[i] ? 'value:' + config.signKeys[i] : 'other';
+      });
+    } else if (config.kind === 'field') {
       var unused = config.values.slice();
       entries.forEach(function (entry) {
         if (!entry.label) { entry.key = 'other'; return; }
@@ -183,7 +228,7 @@
     });
   }
   window.ShhaLayerTools = {
-    categoryKey: categoryKey, installLegend: installLegend,
+    categoryKey: categoryKey, installLegend: installLegend, installSigns: installSigns,
     installLocator: installLocator, installAddressSearch: installAddressSearch,
     indexAddresses: indexAddresses, matchAddresses: matchAddresses
   };

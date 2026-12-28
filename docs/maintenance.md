@@ -9,6 +9,10 @@ site. The importer does not change original geometry or QGIS style definitions.
 It removes obsolete assets, source-editor usernames, local paths and unused KML
 description/snippet fields, and versions hosting CSS/JavaScript to avoid stale
 browser assets.
+The optional qgis2web layer manifest stays out of the published copy.
+Exclude External North Roads from exports. Keep the two development unit
+layers for the initial view. Check the road sign legend and speed limit
+widths after a fresh export, since QGIS regenerates the style files.
 
 The importer reapplies the title, responsive toolbar, address search, Layers
 dropdown, neighborhood reset, basemaps, area transparency and category filters.

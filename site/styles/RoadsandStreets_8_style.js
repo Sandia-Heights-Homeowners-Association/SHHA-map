@@ -1,5 +1,79 @@
 var size = 0;
 var placement = 'point';
+function categories_RoadsandStreets_8(feature, value, size, resolution, labelText,
+                       labelFont, labelFill, bufferColor, bufferWidth,
+                       placement, textAlign, offsetX, offsetY, overflow, repeat) {
+    var valueStr = (value !== null && value !== undefined) ? value.toString() : 'default';
+    switch(valueStr) {
+        case 'StreetSignSearch':
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 15.427999999999997}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    }),new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(239,81,213,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+default:
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 15.427999999999997}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    }),new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(255,255,255,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+
+        case 'Big Horn':
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 15.427999999999997}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    }),new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(49,146,238,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+
+        case 'White Oaks':
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 15.427999999999997}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    }),new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(255,127,0,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+
+        case 'Big Horn Spur':
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 15.427999999999997}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    }),new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(96,219,75,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+    }};
 
 var style_RoadsandStreets_8 = function(feature, resolution){
     var context = {
@@ -8,7 +82,7 @@ var style_RoadsandStreets_8 = function(feature, resolution){
     };
     
     var labelText = ""; 
-    var value = feature.get("");
+    var value = feature.get("Route_Color");
     var labelFont = "7.800000000000001px \'Open Sans\', sans-serif";
     var labelFill = "#323232";
     var bufferColor = "";
@@ -22,12 +96,10 @@ var style_RoadsandStreets_8 = function(feature, resolution){
     if (feature.get("FullName") !== null) {
         labelText = String(feature.get("FullName"));
     }
-    var style = [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(255,255,255,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 12.76192}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
+    
+    var style = categories_RoadsandStreets_8(feature, value, size, resolution, labelText,
+                          labelFont, labelFill, bufferColor,
+                          bufferWidth, placement, textAlign, offsetX, offsetY, overflow, repeat);
 
     return style;
 };

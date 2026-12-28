@@ -4,6 +4,13 @@
   if (!target || typeof map === 'undefined' || typeof ol === 'undefined') return;
   target.setAttribute('aria-label', 'Interactive Sandia Heights neighborhood map');
   var overlays = layersList.slice();
+  // qgis2web uses either a hyphen or a dash between group and layer names.
+  var parcelLayer = overlays.find(function (layer) {
+    return /^Sandia Heights Parcels [-–—] Development Units Parcels$/.test(layer.get('popuplayertitle'));
+  });
+  if (parcelLayer) overlays.forEach(function (layer) {
+    layer.setVisible(layer === parcelLayer || layer.get('popuplayertitle') === 'Sandia Heights Development Units Boundaries');
+  });
   var extent = ol.extent.createEmpty();
   var areaLayers = overlays.filter(function (layer) {
     var source = layer.getSource();
@@ -59,8 +66,23 @@
   var viewButton = document.getElementById('map-view-toggle');
   var viewControls = document.getElementById('map-view-controls');
   var compactToolbar = window.matchMedia('(max-width: 640px)');
+  var tip = document.createElement('aside');
+  tip.className = 'map-tip';
+  tip.setAttribute('aria-label', 'Map tips');
+  tip.innerHTML = '<button type="button" aria-label="Dismiss map tips">×</button>' +
+    '<strong>Explore the map</strong>' +
+    '<p>Open <b>Layers</b> for more details, including speed limits, fire hydrants and trees.</p>' +
+    '<p>Use <span class="tip-mobile"><b>View</b> → </span><b>Background</b> to switch from OpenStreetMap to <b>Satellite / aerial</b>.</p>';
+  toolbar.after(tip);
+  function dismissTip() { tip.remove(); }
+  tip.querySelector('button').addEventListener('click', function () {
+    dismissTip();
+    layerButton.focus();
+  });
+  document.getElementById('map-background').addEventListener('change', dismissTip);
   var openButton = null;
   function togglePanel(button) {
+    if (button) dismissTip();
     openButton = button === openButton ? null : button;
     panel.hidden = openButton !== layerButton;
     layerButton.setAttribute('aria-expanded', String(!panel.hidden));
@@ -76,6 +98,7 @@
   panel.querySelector('button').addEventListener('click', function () { closePanel(true); });
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && openButton) closePanel(true);
+    else if (event.key === 'Escape' && tip.isConnected) dismissTip();
   });
   document.addEventListener('pointerdown', function (event) {
     if (!compactToolbar.matches || !openButton) return;
@@ -86,20 +109,30 @@
     if (openButton === viewButton) closePanel(false);
   });
   if (typeof layerSwitcher !== 'undefined') map.removeControl(layerSwitcher);
-  var labels = {
-    'Sandia Heights Parcels — Development Units Parcels': 'Development units',
-    'Sandia Heights Parcels — County Zoning': 'County zoning',
-    'Sandia Heights Parcels — Solar Panels': 'Solar panels',
-    'Sandia Heights Parcels — Property Maintenance': 'Property maintenance',
-    'Sandia Heights Parcels — Undeveloped Parcels': 'Undeveloped parcels',
-    'SH Unmaintained Areas': 'Unmaintained areas',
-    'Sandia Heights Development Units Boundaries': 'Development unit boundaries',
-    'Roads and Streets - Speed Limits': 'Speed limits', 'Roads and Streets': 'Roads and streets',
-    'BookExchanges': 'Book exchanges', 'Trees': 'Trees'
+  // Group the menu independently of the OpenLayers drawing order.
+  var groups = {
+    'Parcels & Boundaries': ['Agency Properties', 'Census Blocks', 'County Zoning', 'Development Unit Boundaries',
+      'Development Units Parcels', 'Property Maintenance', 'Residential Parcels', 'Solar Panels', 'Undeveloped Parcels'],
+    'Infrastructure': ['Culverts', 'Fire Hydrants', 'Unmaintained Areas'],
+    'Roads & Signs': ['Road Signs', 'Roads and Streets', 'Speed Limits', 'Street Name Signs'],
+    'Other': [],
+    'Community & Environment': ['Book Exchanges', 'Swimming Pools', 'Trees']
   };
-  var ordered = overlays.slice().sort(function (a, b) { return Number(b.getVisible()) - Number(a.getVisible()); });
+  var groupOrder = Object.keys(groups);
+  var labels = {
+    'Culverts — culverts': 'Culverts', 'SH CB blocks': 'Census Blocks',
+    'SH Unmaintained Areas': 'Unmaintained Areas', 'BookExchanges': 'Book Exchanges',
+    'Sandia Heights Development Units Boundaries': 'Development Unit Boundaries',
+    'Roads and Streets - Speed Limits': 'Speed Limits'
+  };
+  var ordered = overlays.map(function (layer) {
+    var title = layer.get('popuplayertitle') || 'Map layer';
+    var name = labels[title] || title.replace(/^Sandia Heights Parcels [-–—] /, '');
+    var group = groupOrder.find(function (key) { return groups[key].includes(name); }) || 'Other';
+    return { layer: layer, name: name, group: group };
+  }).sort(function (a, b) { return groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) || a.name.localeCompare(b.name); });
+  var section;
   var locate = ShhaLayerTools.installLocator(map);
-  var parcelLayer = overlays.find(function (layer) { return labels[layer.get('popuplayertitle')] === 'Development units'; });
   if (parcelLayer) {
     var searchForm = toolbar.querySelector('.address-search');
     ShhaLayerTools.installAddressSearch(searchForm, parcelLayer.getSource().getFeatures(), locate);
@@ -107,12 +140,21 @@
     if (typeof controlGeocoder !== 'undefined') map.removeControl(controlGeocoder);
     if (typeof geocoderLayer !== 'undefined') map.removeLayer(geocoderLayer);
   }
-  ordered.forEach(function (layer, index) {
+  ordered.forEach(function (entry, index) {
+    var layer = entry.layer;
+    if (!index || ordered[index - 1].group !== entry.group) {
+      section = document.createElement('section');
+      var heading = document.createElement('h3');
+      heading.textContent = entry.group;
+      section.appendChild(heading);
+      panel.appendChild(section);
+    }
+    ShhaLayerTools.installSigns(layer);
     var row = document.createElement('div'); row.className = 'map-layer-row';
     var label = document.createElement('label');
     var checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.id = 'map-layer-' + index; checkbox.checked = layer.getVisible();
-    var name = layer.get('popuplayertitle') || 'Map layer';
-    label.appendChild(checkbox); label.appendChild(document.createTextNode(labels[name] || name));
+
+    label.appendChild(checkbox); label.appendChild(document.createTextNode(entry.name));
     checkbox.addEventListener('change', function () { layer.setVisible(checkbox.checked); });
     layer.on('change:visible', function () { checkbox.checked = layer.getVisible(); });
     row.appendChild(label);
@@ -124,7 +166,7 @@
       legend.innerHTML = title.slice(legendStart).replace(/^<br\s*\/?\s*>/i, ''); details.appendChild(legend); row.appendChild(details);
       ShhaLayerTools.installLegend(layer, legend);
     }
-    panel.appendChild(row);
+    section.appendChild(row);
   });
   var opacity = document.getElementById('map-opacity');
   function applyOpacity() {
