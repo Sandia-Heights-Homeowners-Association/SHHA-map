@@ -6,6 +6,8 @@ layers, filter categories and switch between street, aerial and plain background
 
 **Live map:** [GitHub Pages](https://sandia-heights-homeowners-association.github.io/SHHA-map/).
 
+See the [contributor guide](CONTRIBUTING.md) and [agent instructions](AGENTS.md) before changing this public repository.
+
 ## Architecture and hosting
 
 | Component | Responsibility |
@@ -27,10 +29,13 @@ deferred. No custom-domain cutover is needed to maintain the existing site.
 
 ## Update and publish
 
+For routine data updates use the **Neighborhood Map Publisher** in the SHHA Toolbox.
+For new layers, styles or code, follow the PR workflow below.
+
 Use **Node.js 24 LTS**, Git (or GitHub Desktop), QGIS and qgis2web. No npm
 dependencies or GIS server are needed.
 
-1. Pull the latest repository before editing.
+1. Start a fresh branch from the latest `origin/main` before editing.
 2. Edit/save the master QGIS project. Export using qgis2web's **OpenLayers**
    option into a separate folder outside this repository.
 3. Import the export:
@@ -49,7 +54,8 @@ dependencies or GIS server are needed.
 
    Open `http://localhost:3140/`. On Windows, use `python` or `py` as appropriate.
    Check desktop/phone layout, address search, zoom, layer/category controls and popups.
-5. Review the diff, commit and push to `main`. Verify the exact commit's
+5. Review the diff, push the topic branch and open a [pull request](CONTRIBUTING.md).
+   Merge after checks pass and discussions are resolved. Verify the merge commit’s
    **Check and publish map** deployment in GitHub Actions, then inspect the live map.
 
 The importer validates before replacing `site/`, removes obsolete assets,
