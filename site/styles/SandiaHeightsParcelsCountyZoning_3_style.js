@@ -5,16 +5,7 @@ function categories_SandiaHeightsParcelsCountyZoning_3(feature, value, size, res
                        placement, textAlign, offsetX, offsetY, overflow, repeat) {
     var valueStr = (value !== null && value !== undefined) ? value.toString() : 'default';
     switch(valueStr) {
-        case 'SINGLE FAMILY RESIDENTIAL ZONE':
-            return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(247,247,247,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),fill: new ol.style.Fill({color: 'rgba(91,170,220,1.0)'}),
-        text: createTextStyle(feature, resolution, labelText, labelFont,
-                              labelFill, placement, bufferColor,
-                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
-    })];
-			break;
-
-        case 'APARTMENT ZONE':
+        case 'APARTMENT ZONE (R-2)':
             return [ new ol.style.Style({
         stroke: new ol.style.Stroke({color: 'rgba(247,247,247,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),fill: new ol.style.Fill({color: 'rgba(48,255,244,1.0)'}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
@@ -23,7 +14,7 @@ function categories_SandiaHeightsParcelsCountyZoning_3(feature, value, size, res
     })];
 			break;
 
-        case 'NEIGHBORHOOD COMMERCIAL ZONE':
+        case 'NEIGHBORHOOD COMMERCIAL ZONE (C-1)':
             return [ new ol.style.Style({
         stroke: new ol.style.Stroke({color: 'rgba(247,247,247,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),fill: new ol.style.Fill({color: 'rgba(150,150,150,1.0)'}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
@@ -32,9 +23,18 @@ function categories_SandiaHeightsParcelsCountyZoning_3(feature, value, size, res
     })];
 			break;
 
-        case 'RURAL AGRICULTURAL - 1-ACRE MINIMUM ZONE':
+        case 'RURAL AGRICULTURAL - 1-ACRE MINIMUM ZONE (A-1)':
             return [ new ol.style.Style({
         stroke: new ol.style.Stroke({color: 'rgba(247,247,247,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),fill: new ol.style.Fill({color: 'rgba(200,119,65,1.0)'}),
+        text: createTextStyle(feature, resolution, labelText, labelFont,
+                              labelFill, placement, bufferColor,
+                              bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
+    })];
+			break;
+
+        case 'SINGLE FAMILY RESIDENTIAL ZONE (R-1)':
+            return [ new ol.style.Style({
+        stroke: new ol.style.Stroke({color: 'rgba(247,247,247,1.0)', lineDash: null, lineCap: 'butt', lineJoin: 'miter', width: 0.988}),fill: new ol.style.Fill({color: 'rgba(91,170,220,1.0)'}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
