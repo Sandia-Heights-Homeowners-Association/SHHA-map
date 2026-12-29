@@ -5,14 +5,18 @@
 Use qgis2web's OpenLayers export. Import from a separate folder outside this
 repository with `npm run import -- "/path/to/export"`. Validation completes
 before the previous `site/` is replaced. Failed imports preserve the previous
-site. The importer does not change original geometry or QGIS style definitions.
+site. The importer preserves geometry and leaves the source export unchanged.
 It removes obsolete assets, source-editor usernames, local paths and unused KML
 description/snippet fields, and versions hosting CSS/JavaScript to avoid stale
 browser assets.
 The optional qgis2web layer manifest stays out of the published copy.
 Exclude External North Roads from exports. Keep the two development unit
-layers for the initial view. Check the road sign legend and speed limit
-widths after a fresh export, since QGIS regenerates the style files.
+layers for the initial view. Import a fresh QGIS export each time. The importer
+scales Roads and Streets strokes to one third and Speed Limits to one half.
+Solar Panels appears under Community & Environment.
+When County Zoning omits PIN, the importer uses Undeveloped Parcels from
+the same export. Feature IDs must be unique and addresses and geometry
+must match exactly. Missing PIN values stay blank.
 
 The importer reapplies the title, responsive toolbar, address search, Layers
 dropdown, neighborhood reset, basemaps, area transparency and category filters.

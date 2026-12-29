@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { filesUnder, layerManifest, loadPolicy, omittedFields, parseLayer, validateProperties } from './map-files.mjs';
 import { checkMap } from './check-map.mjs';
+import { restoreParcelPins } from './parcel-pins.mjs';
 import { attachCategories } from './category-metadata.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,7 +49,8 @@ try {
       "String(feature.get($1) ?? '').indexOf(");
     if (safe !== original) await writeFile(expressions, safe);
   }
-  for (const path of await filesUnder(join(candidate, 'layers'))) {
+  const layerFiles = await filesUnder(join(candidate, 'layers'));
+  for (const path of layerFiles) {
     if (!path.endsWith('.js')) continue;
     const layer = parseLayer(await readFile(path, 'utf8'), basename(path));
     if (!layer) {
@@ -58,11 +60,34 @@ try {
     for (const feature of layer.data.features) {
       for (const field of omittedFields) delete feature.properties[field];
     }
+    if (layer.layer === 'SandiaHeightsParcelsCountyZoning') {
+      const donor = layerFiles.find(file => /^SandiaHeightsParcelsUndevelopedParcels_\d+\.js$/.test(basename(file)));
+      const parcels = donor && parseLayer(await readFile(donor, 'utf8'), basename(donor));
+      restoreParcelPins(layer.data.features, parcels?.data.features || []);
+    }
     validateProperties(layer, policy, basename(path));
     await writeFile(path, `var ${layer.variable} = ${JSON.stringify(layer.data)};\n`);
     count++;
   }
   let html = await readFile(join(candidate, 'index.html'), 'utf8');
+  // Apply the same road widths to fresh exports regardless of QGIS layer order.
+  for (const path of await filesUnder(join(candidate, 'styles'))) {
+    const match = /^(RoadsandStreetsSpeedLimits|RoadsandStreets|RoadSigns)_\d+_style\.js$/.exec(basename(path));
+    if (!match) continue;
+    const style = await readFile(path, 'utf8');
+    if (match[1] === 'RoadSigns') {
+      // The map toolbar supplies the signs and their legend. Some exports
+      // supply an invalid empty style and reference missing NO OUTLET PNGs.
+      await writeFile(path, style.replace(/(var style_RoadSigns_\d+\s*=\s*)'';/, '$1undefined;'));
+      const config = join(candidate, 'layers/layers.js');
+      const source = await readFile(config, 'utf8');
+      await writeFile(config, source.replace(/<img src="styles\/legend\/RoadSigns_\d+_\d+\.png" \/> (?=NO OUTLET)/gi, ''));
+    } else {
+      const divisor = match[1] === 'RoadsandStreets' ? 3 : 2;
+      await writeFile(path, style.replace(/(new ol\.style\.Stroke\(\{[^}]*?\bwidth:\s*)([\d.]+)(?=\s*\})/g,
+        (_, prefix, width) => prefix + Number(width) / divisor));
+    }
+  }
   await attachCategories(candidate);
   const cssVersion = createHash('sha256').update(await readFile(join(root, 'assets/shha-map.css'))).digest('hex').slice(0, 12);
   const jsVersion = createHash('sha256').update(await readFile(join(root, 'assets/shha-map.js'))).digest('hex').slice(0, 12);

@@ -112,11 +112,11 @@
   // Group the menu independently of the OpenLayers drawing order.
   var groups = {
     'Parcels & Boundaries': ['Agency Properties', 'Census Blocks', 'County Zoning', 'Development Unit Boundaries',
-      'Development Units Parcels', 'Property Maintenance', 'Residential Parcels', 'Solar Panels', 'Undeveloped Parcels'],
+      'Development Units Parcels', 'Property Maintenance', 'Residential Parcels', 'Undeveloped Parcels'],
     'Infrastructure': ['Culverts', 'Fire Hydrants', 'Unmaintained Areas'],
     'Roads & Signs': ['Road Signs', 'Roads and Streets', 'Speed Limits', 'Street Name Signs'],
     'Other': [],
-    'Community & Environment': ['Book Exchanges', 'Swimming Pools', 'Trees']
+    'Community & Environment': ['Book Exchanges', 'Solar Panels', 'Swimming Pools', 'Trees']
   };
   var groupOrder = Object.keys(groups);
   var labels = {

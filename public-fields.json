@@ -295,7 +295,8 @@
     "layer",
     "tessellate",
     "timestamp",
-    "visibility"
+    "visibility",
+    "marked"
   ],
   "RoadSigns": [
     "Name",
@@ -406,5 +407,13 @@
     "tessellate",
     "timestamp",
     "visibility"
+  ],
+  "AgencyProperties": [
+    "Name",
+    "fid"
+  ],
+  "Culverts": [
+    "Name",
+    "fid"
   ]
 }

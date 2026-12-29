@@ -1,13 +1,13 @@
 var size = 0;
 var placement = 'point';
-function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolution, labelText,
+function categories_RoadsandStreetsSpeedLimits_10(feature, value, size, resolution, labelText,
                        labelFont, labelFill, bufferColor, bufferWidth,
                        placement, textAlign, offsetX, offsetY, overflow, repeat) {
     var valueStr = (value !== null && value !== undefined) ? value.toString() : 'default';
     switch(valueStr) {
         case '15':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -21,7 +21,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '20':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -35,7 +35,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '25':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -49,7 +49,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '30':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -63,7 +63,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '35':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(255,204,0,1.0)', lineDash: null, lineCap: 'square', lineJoin: 'bevel', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(255,204,0,1.0)', lineDash: null, lineCap: 'square', lineJoin: 'bevel', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -72,7 +72,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '45':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -86,7 +86,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '50':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -100,7 +100,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 
         case '-1':
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -113,7 +113,7 @@ function categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolutio
 			break;
 default:
             return [ new ol.style.Style({
-        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.714}),
+        stroke: new ol.style.Stroke({color: 'rgba(152,156,145,1.0)', lineDash: null, lineCap: 'round', lineJoin: 'round', width: 7.713999999999999}),
         text: createTextStyle(feature, resolution, labelText, labelFont,
                               labelFill, placement, bufferColor,
                               bufferWidth, textAlign, offsetX, offsetY, overflow, repeat)
@@ -126,7 +126,7 @@ default:
 			break;
     }};
 
-var style_RoadsandStreetsSpeedLimits_9 = function(feature, resolution){
+var style_RoadsandStreetsSpeedLimits_10 = function(feature, resolution){
     var context = {
         feature: feature,
         variables: {}
@@ -148,7 +148,7 @@ var style_RoadsandStreetsSpeedLimits_9 = function(feature, resolution){
         labelText = String(feature.get("FullName"));
     }
     
-    var style = categories_RoadsandStreetsSpeedLimits_9(feature, value, size, resolution, labelText,
+    var style = categories_RoadsandStreetsSpeedLimits_10(feature, value, size, resolution, labelText,
                           labelFont, labelFill, bufferColor,
                           bufferWidth, placement, textAlign, offsetX, offsetY, overflow, repeat);
 

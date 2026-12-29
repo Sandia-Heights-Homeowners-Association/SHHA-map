@@ -1,7 +1,7 @@
 var size = 0;
 var placement = 'point';
 
-var style_Culvertsculverts_0 = function(feature, resolution){
+var style_Culverts_0 = function(feature, resolution){
     var context = {
         feature: feature,
         variables: {}
